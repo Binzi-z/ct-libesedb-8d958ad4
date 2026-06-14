@@ -209,6 +209,17 @@ on_error:
 	return( -1 );
 }
 
+/* Marks a record as corrupted
+ */
+void libesedb_record_mark_corrupted(
+      libesedb_internal_record_t *internal_record )
+{
+	if( internal_record != NULL )
+	{
+		internal_record->flags |= LIBESEDB_RECORD_FLAG_IS_CORRUPTED;
+	}
+}
+
 /* Frees a record
  * Returns 1 if successful or -1 on error
  */

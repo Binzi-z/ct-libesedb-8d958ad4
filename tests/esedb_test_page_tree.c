@@ -104,6 +104,11 @@ int esedb_test_page_tree_initialize(
 	 "error",
 	 error );
 
+	ESEDB_TEST_ASSERT_EQUAL_INT(
+	 "page_tree->number_of_defunct_entries",
+	 page_tree->number_of_defunct_entries,
+	 0 );
+
 	result = libesedb_page_tree_free(
 	          &page_tree,
 	          &error );

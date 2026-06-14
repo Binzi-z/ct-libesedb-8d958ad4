@@ -108,6 +108,9 @@ int libesedb_record_initialize(
      libesedb_page_tree_t *long_values_page_tree,
      libcerror_error_t **error );
 
+void libesedb_record_mark_corrupted(
+      libesedb_internal_record_t *internal_record );
+
 LIBESEDB_EXTERN \
 int libesedb_record_free(
      libesedb_record_t **record,

@@ -36,6 +36,13 @@
 extern "C" {
 #endif
 
+/* The page flags (internal corruption tracking)
+ */
+enum LIBESEDB_PAGE_FLAGS
+{
+	LIBESEDB_PAGE_FLAG_IS_CORRUPTED				= 0x01,
+};
+
 typedef struct libesedb_page libesedb_page_t;
 
 struct libesedb_page
@@ -63,6 +70,10 @@ struct libesedb_page
 	/* The values array
 	 */
 	libcdata_array_t *values_array;
+
+	/* The page flags (internal corruption tracking)
+	 */
+	uint8_t flags;
 };
 
 int libesedb_page_initialize(

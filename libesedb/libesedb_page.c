@@ -994,6 +994,7 @@ int libesedb_page_read_file_io_handle(
 				 page->header->xor32_checksum,
 				 calculated_xor32_checksum );
 			}
+			page->flags |= LIBESEDB_PAGE_FLAG_IS_CORRUPTED;
 #endif
 		}
 		if( page->header->ecc32_checksum != calculated_ecc32_checksum )
@@ -1018,6 +1019,7 @@ int libesedb_page_read_file_io_handle(
 				 page->header->ecc32_checksum,
 				 calculated_ecc32_checksum );
 			}
+			page->flags |= LIBESEDB_PAGE_FLAG_IS_CORRUPTED;
 #endif
 		}
 	}

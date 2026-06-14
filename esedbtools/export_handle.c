@@ -1140,6 +1140,7 @@ int export_handle_export_table(
 	int number_of_records             = 0;
 	int record_iterator               = 0;
 	int result                        = 0;
+	int skipped_record_count          = 0;
 
 	if( table == NULL )
 	{
@@ -1389,15 +1390,24 @@ int export_handle_export_table(
 		     &record,
 		     error ) != 1 )
 		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve record: %d.",
-			 function,
-			 record_iterator );
+			log_handle_printf(
+			 log_handle,
+			 "Warning: unable to retrieve record: %d from table: %" PRIs_SYSTEM ".\n",
+			 record_iterator,
+			 table_name );
 
-			goto on_error;
+			if( ( error != NULL )
+			 && ( *error != NULL ) )
+			{
+				libcnotify_print_error_backtrace(
+				 *error );
+			}
+			libcerror_error_free(
+			 error );
+
+			skipped_record_count++;
+
+			continue;
 		}
 /* TODO move to separate export table functions */
 		known_table = 0;
@@ -1622,32 +1632,71 @@ int export_handle_export_table(
 		}
 		if( result != 1 )
 		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GENERIC,
-			 "%s: unable to export record.",
-			 function );
+			log_handle_printf(
+			 log_handle,
+			 "Warning: unable to export record: %d from table: %" PRIs_SYSTEM ".\n",
+			 record_iterator,
+			 table_name );
 
-			goto on_error;
+			if( ( error != NULL )
+			 && ( *error != NULL ) )
+			{
+				libcnotify_print_error_backtrace(
+				 *error );
+			}
+			libcerror_error_free(
+			 error );
+
+			if( record != NULL )
+			{
+				libesedb_record_free(
+				 &record,
+				 NULL );
+			}
+			record = NULL;
+
+			skipped_record_count++;
+
+			continue;
 		}
 		if( libesedb_record_free(
 		     &record,
 		     error ) != 1 )
 		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-			 "%s: unable to free record.",
-			 function );
+			log_handle_printf(
+			 log_handle,
+			 "Warning: unable to free record: %d from table: %" PRIs_SYSTEM ".\n",
+			 record_iterator,
+			 table_name );
 
-			goto on_error;
+			if( ( error != NULL )
+			 && ( *error != NULL ) )
+			{
+				libcnotify_print_error_backtrace(
+				 *error );
+			}
+			libcerror_error_free(
+			 error );
+
+			record = NULL;
+
+			skipped_record_count++;
+
+			continue;
 		}
 		if( export_handle->abort != 0 )
 		{
 			break;
 		}
+	}
+	if( skipped_record_count > 0 )
+	{
+		log_handle_printf(
+		 log_handle,
+		 "Warning: skipped %d out of %d records in table: %" PRIs_SYSTEM ".\n",
+		 skipped_record_count,
+		 number_of_records,
+		 table_name );
 	}
 	result = file_stream_close(
 	          table_file_stream );
@@ -4129,6 +4178,7 @@ int export_handle_export_file(
 	int entry_index                    = 0;
 	int number_of_tables               = 0;
 	int result                         = 0;
+	int skipped_table_count            = 0;
 	int table_exported                 = 0;
 	int table_index                    = 0;
 
@@ -4389,17 +4439,25 @@ int export_handle_export_file(
 		     &table,
 		     error ) != 1 )
 		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve table: %d.",
-			 function,
+			log_handle_printf(
+			 log_handle,
+			 "Warning: unable to retrieve table: %d.\n",
 			 table_index );
+
+			if( ( error != NULL )
+			 && ( *error != NULL ) )
+			{
+				libcnotify_print_error_backtrace(
+				 *error );
+			}
+			libcerror_error_free(
+			 error );
 
 			table_name = NULL;
 
-			goto on_error;
+			skipped_table_count++;
+
+			continue;
 		}
 		if( table_exported == 0 )
 		{
@@ -4467,16 +4525,33 @@ int export_handle_export_file(
 		     error ) != 1 )
 #endif
 		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-			 "%s: unable sanitize table name.",
-			 function );
+			log_handle_printf(
+			 log_handle,
+			 "Warning: unable to sanitize table name for table: %d.\n",
+			 table_index );
+
+			if( ( error != NULL )
+			 && ( *error != NULL ) )
+			{
+				libcnotify_print_error_backtrace(
+				 *error );
+			}
+			libcerror_error_free(
+			 error );
+
+			if( table != NULL )
+			{
+				libesedb_table_free(
+				 &table,
+				 NULL );
+			}
+			table = NULL;
 
 			table_name = NULL;
 
-			goto on_error;
+			skipped_table_count++;
+
+			continue;
 		}
 		if( export_handle_export_table(
 		     export_handle,
@@ -4490,17 +4565,38 @@ int export_handle_export_file(
 		     log_handle,
 		     error ) != 1 )
 		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_GENERIC,
-			 "%s: unable to export table: %d.",
-			 function,
+			log_handle_printf(
+			 log_handle,
+			 "Warning: unable to export table: %d.\n",
 			 table_index );
+
+			if( ( error != NULL )
+			 && ( *error != NULL ) )
+			{
+				libcnotify_print_error_backtrace(
+				 *error );
+			}
+			libcerror_error_free(
+			 error );
+
+			memory_free(
+			 sanitized_name );
+
+			sanitized_name = NULL;
+
+			if( table != NULL )
+			{
+				libesedb_table_free(
+				 &table,
+				 NULL );
+			}
+			table = NULL;
 
 			table_name = NULL;
 
-			goto on_error;
+			skipped_table_count++;
+
+			continue;
 		}
 		memory_free(
 		 sanitized_name );
@@ -4511,18 +4607,34 @@ int export_handle_export_file(
 		     &table,
 		     error ) != 1 )
 		{
-			libcerror_error_set(
-			 error,
-			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-			 LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED,
-			 "%s: unable to free table: %d.",
-			 function,
+			log_handle_printf(
+			 log_handle,
+			 "Warning: unable to free table: %d.\n",
 			 table_index );
+
+			if( ( error != NULL )
+			 && ( *error != NULL ) )
+			{
+				libcnotify_print_error_backtrace(
+				 *error );
+			}
+			libcerror_error_free(
+			 error );
+
+			table = NULL;
 
 			table_name = NULL;
 
-			goto on_error;
+			continue;
 		}
+	}
+	if( skipped_table_count > 0 )
+	{
+		log_handle_printf(
+		 log_handle,
+		 "Warning: skipped %d out of %d tables.\n",
+		 skipped_table_count,
+		 number_of_tables );
 	}
 	if( libcdata_array_free(
 	     &table_names,

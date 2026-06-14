@@ -91,6 +91,10 @@ struct libesedb_page_tree
 	/* The number of leaf values
 	 */
 	int number_of_leaf_values;
+
+	/* The number of defunct entries encountered
+	 */
+	int number_of_defunct_entries;
 };
 
 int libesedb_page_tree_initialize(

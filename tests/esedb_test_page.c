@@ -335,6 +335,11 @@ int esedb_test_page_initialize(
 	 "error",
 	 error );
 
+	ESEDB_TEST_ASSERT_EQUAL_UINT8(
+	 "page->flags",
+	 page->flags,
+	 0 );
+
 	result = libesedb_page_free(
 	          &page,
 	          &error );

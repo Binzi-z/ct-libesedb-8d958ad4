@@ -1023,6 +1023,8 @@ int libesedb_page_tree_get_first_leaf_page_number_from_page(
 		if( ( page_value->flags & LIBESEDB_PAGE_TAG_FLAG_IS_DEFUNCT ) != 0 )
 		{
 /* TODO are defunct data definition of any value recovering */
+			page_tree->number_of_defunct_entries++;
+
 #if defined( HAVE_DEBUG_OUTPUT )
 			if( libcnotify_verbose != 0 )
 			{
@@ -1623,6 +1625,8 @@ int libesedb_page_tree_get_number_of_leaf_values_from_leaf_page(
 		if( ( page_value->flags & LIBESEDB_PAGE_TAG_FLAG_IS_DEFUNCT ) != 0 )
 		{
 /* TODO are defunct data definition of any value recovering */
+			page_tree->number_of_defunct_entries++;
+
 #if defined( HAVE_DEBUG_OUTPUT )
 			if( libcnotify_verbose != 0 )
 			{
@@ -2028,6 +2032,8 @@ int libesedb_page_tree_get_leaf_value_by_index_from_page(
 #endif
 		if( ( page_value->flags & LIBESEDB_PAGE_TAG_FLAG_IS_DEFUNCT ) != 0 )
 		{
+			page_tree->number_of_defunct_entries++;
+
 			continue;
 		}
 		if( ( page_flags & LIBESEDB_PAGE_FLAG_IS_LEAF ) != 0 )
@@ -2731,6 +2737,8 @@ int libesedb_page_tree_get_leaf_value_by_key_from_page(
 #endif
 		if( ( page_value->flags & LIBESEDB_PAGE_TAG_FLAG_IS_DEFUNCT ) != 0 )
 		{
+			page_tree->number_of_defunct_entries++;
+
 			continue;
 		}
 		if( ( page_flags & LIBESEDB_PAGE_FLAG_IS_ROOT ) != 0 )
